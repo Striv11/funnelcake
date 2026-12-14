@@ -1,0 +1,1 @@
+{"name": "funnelcake", "description": "Self-hostable product analytics in Go: columnar event store, funnels, retention cohorts, dashboard builder.", "language": "Go", "arc_days": 7, "pages": true}
