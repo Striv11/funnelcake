@@ -25,9 +25,14 @@ flowchart LR
 Invariants:
 - Segments are immutable, sorted by time, and carry a CRC32; corrupt files are rejected, never half-read.
 - Columns decode lazily, so a query touches only the columns it references.
-- Accepted events are in the WAL before the API acknowledges them.
+- Accepted events are in the WAL (fsynced) before the API acknowledges them. WAL records are length+CRC framed; a torn tail is truncated on replay.
+- A flush writes `seg-N.fcs` via tmp+rename, then deletes `wal-N.log`; a crash in between is detected on open and the stale WAL dropped, so no duplicates.
 
 Segment layout: `FCSG1 | rows | ncols | (name, kind, length, data)* | crc32`. Timestamps are zigzag-varint deltas; strings are dictionary encoded.
+
+## Ingest API
+`POST /v1/events` with `{"events":[{"name":"signup","user":"u1","time":<unix ms, optional>,"props":{"plan":"pro"}}]}`.
+Returns `202 {accepted:n}`, `400` with a `problems` list, `413` for bodies over 1 MiB, `429` (with `Retry-After`) when a per-IP token bucket is empty. Max 500 events per batch.
 
 ## Setup
 Requires Go 1.22+.
@@ -46,7 +51,7 @@ go test -bench . ./columnar
 
 ## Roadmap
 - [x] Day 1: columnar segment format
-- [ ] Day 2: ingest API and WAL
+- [x] Day 2: ingest API and WAL
 - [ ] Day 3: query engine
 - [ ] Day 4: funnels and retention
 - [ ] Day 5: tracker and dashboard

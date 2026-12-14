@@ -9,3 +9,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Added a placeholder landing page and the Pages workflow so the deploy path is proven early.
 - Learned: a whole-file CRC makes the corruption test exhaustive and cheap.
 - Next: ingest API with WAL and flushing (day 2).
+
+## 2026-12-15: Day 2
+- Added `store`: fsynced write-ahead log (length + CRC32 framed JSON batches), memtable, and threshold flush to immutable segment files (tmp + rename).
+- Recovery tests: replay after simulated kill -9, torn tail truncation, corrupt record stops replay, crash between segment write and WAL removal (no duplicates), stale tmp cleanup.
+- Added `ingest`: `POST /v1/events` with validation (names, sizes, timestamp window, batch and body limits) returning reasons, plus a per-IP token-bucket limiter with an injectable clock for deterministic tests.
+- Learned: naming WAL and segment by the same generation number makes crash-recovery a simple "segment exists, so drop WAL" rule.
+- Not done yet: the `serve` binary wiring (planned with the dashboard on day 5); the limiter keys on RemoteAddr, so behind a proxy it needs a trusted-header option.
+- Next: query engine with dictionary-id filters, group-by and an oracle property test (day 3).
