@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>funnelcake: self-hostable product analytics</title>
+<style>
+:root{--bg:#fffaf3;--fg:#241a12;--muted:#6b5a4b;--accent:#c2410c;--card:#fff;--line:#eadfce}
+@media (prefers-color-scheme:dark){:root{--bg:#17110c;--fg:#f6ece0;--muted:#b3a08c;--accent:#fb923c;--card:#211912;--line:#3a2c20}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:44rem;margin:0 auto;padding:4rem 1.25rem}
+h1{font-size:2.5rem;line-height:1.1;margin:0 0 .5rem}
+p.lead{font-size:1.2rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0}
+code{font-family:ui-monospace,monospace}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>funnelcake</h1>
+<p class="lead">Self-hostable product analytics: a Go columnar event store, funnels, retention cohorts and a dashboard builder, all running in one binary.</p>
+<div class="card">
+<strong>Status: day 1 of 7.</strong> The storage engine (dictionary and delta encoded column segments with checksums) is built. The interactive dashboard demo, which runs the Go engine as WebAssembly with sample data, is <em>planned</em> for days 5 to 7.
+</div>
+<p><a href="https://github.com/Striv11/funnelcake">Source and roadmap on GitHub</a></p>
+</main>
+</body>
+</html>
