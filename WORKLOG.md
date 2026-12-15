@@ -17,3 +17,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: naming WAL and segment by the same generation number makes crash-recovery a simple "segment exists, so drop WAL" rule.
 - Not done yet: the `serve` binary wiring (planned with the dashboard on day 5); the limiter keys on RemoteAddr, so behind a proxy it needs a trusted-header option.
 - Next: query engine with dictionary-id filters, group-by and an oracle property test (day 3).
+
+## 2026-12-16: Day 3
+- Added `query`: eq/neq/in filters on name, user and props, group-by, time buckets (floor division, so negative timestamps bucket correctly), count and distinct users.
+- Filters resolve against each segment's dictionary once into a match table, so rows are tested by id; time range uses binary search on the sorted time column; segments where a filter cannot match are skipped.
+- Added `Store.Scan`, which visits flushed segments and the memtable under one lock so a concurrent flush cannot duplicate or drop events in a query.
+- Tests: 1,000 random queries over multi-segment data vs a row-based oracle (also asserts the generator yields non-empty results), hand-computed case, validation, store scan. Benchmark: ~19M rows/s over 1M events.
+- Learned: my oracle initially disagreed on `From==0`; the spec now states 0 means unbounded on that side.
+- Next: ordered funnels with conversion window and retention cohorts (day 4).

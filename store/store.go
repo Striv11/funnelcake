@@ -299,3 +299,32 @@ func (s *Store) Close() error {
 	s.wal.Sync()
 	return s.wal.Close()
 }
+
+// Scan calls fn with every flushed segment (oldest first) and then the
+// memtable as a temporary segment, all under one lock so a concurrent flush
+// can neither duplicate nor drop events.
+func (s *Store) Scan(fn func(*columnar.Segment) error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, p := range s.segs {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		seg, err := columnar.OpenSegment(b)
+		if err != nil {
+			return fmt.Errorf("%s: %w", p, err)
+		}
+		if err := fn(seg); err != nil {
+			return err
+		}
+	}
+	if len(s.mem) == 0 {
+		return nil
+	}
+	seg, err := columnar.OpenSegment(columnar.WriteSegment(s.mem))
+	if err != nil {
+		return err
+	}
+	return fn(seg)
+}

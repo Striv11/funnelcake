@@ -34,11 +34,15 @@ Segment layout: `FCSG1 | rows | ncols | (name, kind, length, data)* | crc32`. Ti
 `POST /v1/events` with `{"events":[{"name":"signup","user":"u1","time":<unix ms, optional>,"props":{"plan":"pro"}}]}`.
 Returns `202 {accepted:n}`, `400` with a `problems` list, `413` for bodies over 1 MiB, `429` (with `Retry-After`) when a per-IP token bucket is empty. Max 500 events per batch.
 
+## Query engine
+`query.Run(q, segments...)` (or `query.RunScanner(q, store)`, which also covers the unflushed memtable under one lock) supports `eq`/`neq`/`in` filters on `$name`, `$user` and any property, group-by on any field, time buckets, and count plus distinct users. Filters are evaluated once per dictionary entry, so per-row work is a table lookup by dictionary id; time ranges are narrowed by binary search on the sorted time column. Missing properties behave as the empty string. A property test checks 1,000 random queries over multi-segment data against a naive row-based oracle. Benchmark: about 19M rows/s for a 2-filter, group-by, bucketed query over 1M events (2-core CI-class VM).
+
 ## Setup
 Requires Go 1.22+.
 ```
 bash check.sh      # gofmt check, go vet, go test -race
 go test -bench . ./columnar
+go test -bench . -run xxx ./query   # reports rows/s over 1M events
 ```
 
 ## Demo
@@ -52,7 +56,7 @@ go test -bench . ./columnar
 ## Roadmap
 - [x] Day 1: columnar segment format
 - [x] Day 2: ingest API and WAL
-- [ ] Day 3: query engine
+- [x] Day 3: query engine
 - [ ] Day 4: funnels and retention
 - [ ] Day 5: tracker and dashboard
 - [ ] Day 6: WASM demo and dashboard builder
